@@ -5,12 +5,11 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
 
 import NoteList from "@/components/NoteList/NoteList";
-import NoteForm from "@/components/NoteForm/NoteForm";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import css from "./NotesPage.module.css";
 import { fetchNotes } from "@/lib/api";
 import Pagination from "@/components/Pagination/Pagination";
-import Modal from "@/components/Modal/Modal";
+import Link from "next/link";
 
 interface NotesClientProps {
   tag: string | undefined;
@@ -19,14 +18,10 @@ interface NotesClientProps {
 const NotesClient = ({ tag }: NotesClientProps) => {
   const [search, setSearch] = useState<string>("");
   const [page, setPage] = useState(1);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const openModal = () => setIsModalOpen(true);
-
-  const closeModal = () => setIsModalOpen(false);
   const { data, isLoading, isError, isSuccess, error } = useQuery({
     queryKey: ["notes", search, page, tag],
-    queryFn: () => fetchNotes({ search, page, tag }),
+    queryFn: () => fetchNotes({ search, page, tag: tag }),
     refetchOnMount: false,
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
@@ -36,9 +31,6 @@ const NotesClient = ({ tag }: NotesClientProps) => {
     setSearch(value);
     setPage(1);
   }, 800);
-  useEffect(() => {
-    console.log(search);
-  }, [search]);
 
   useEffect(() => {
     if (isError) {
@@ -60,27 +52,23 @@ const NotesClient = ({ tag }: NotesClientProps) => {
           )}
 
           {
-            <button className={css.button} onClick={openModal}>
+            <Link href={"/notes/action/create"} className={css.button}>
               Create note +
-            </button>
+            </Link>
           }
         </header>
         {isLoading && <div>Loading posts...</div>}
         {isError && (
           <>
             <div>Something went wrong...</div>
+            <p>{error.message}</p>
           </>
         )}
         {isSuccess && data.notes.length > 0 && <NoteList notes={data.notes} />}
         {isSuccess && data.notes.length === 0 && (
-          <p>No movies found for your request.</p>
+          <p>Notes not found for your request.</p>
         )}
       </div>
-      {isModalOpen && (
-        <Modal onClose={closeModal}>
-          <NoteForm onClose={closeModal} />
-        </Modal>
-      )}
     </>
   );
 };

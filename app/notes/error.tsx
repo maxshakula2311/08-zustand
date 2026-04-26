@@ -8,8 +8,8 @@ type Props = {
 const Error = ({ error, reset }: Props) => {
   return (
     <>
-      <p>Could not fetch the list of notes. {error.message}</p>
-      <button onClick={reset}>Спробувати знову</button>
+      <p>The list of notes could not be fetched. {error.message}</p>
+      <button onClick={reset}>Try again</button>
     </>
   );
 };
